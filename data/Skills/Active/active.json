@@ -33385,7 +33385,7 @@
         "time": {
             "hitTime": 0,
             "reuse": 0,
-            "buff": 20000
+            "buff": 60000
         },
         "levels": [
             {

@@ -22,6 +22,7 @@ const TownPathfinder = invoke('GameServer/Bot/AI/TownPathfinder');
 const HotTownRebuff = invoke('GameServer/Bot/AI/HotTownRebuff');
 const TownChatter = invoke('GameServer/Bot/AI/TownChatter');
 const HealingPotionStock = invoke('GameServer/Bot/AI/HealingPotionStock');
+const ManaDrugStock = invoke('GameServer/Bot/AI/ManaDrugStock');
 const MarketListingPolicy = invoke('GameServer/Bot/Economy/MarketListingPolicy');
 const TradeMeetings = invoke('GameServer/AfkTrade/TradeMeetingService');
 const AfkTradeService = invoke('GameServer/AfkTrade/AfkTradeService');
@@ -1257,8 +1258,13 @@ module.exports = {
                 const board = await invoke('GameServer/Clan/ClanConsumableSupply').restockActor(bot, { plan, town: potionTown || null,
                     unitPrice: shotQuote?.price, potionUnitPrice: potionPrice || undefined, skipNpc: true, kit });
                 if (!current() || !LifeState.hotRow(bot.fetchId())) return;
+                // The mana drug stock joins the same basket: the missing
+                // doses at the grocer's quote, from the money the queue holds
+                // for nothing (ManaDrugStock.restockPlan's side funding).
+                const drugPlan = ManaDrugStock.restockPlan(bot);
                 const basket = await NpcRestock.purchaseForActor(bot, { town: potionTown, kit, clanShots: false,
-                    shotRefillTarget: board.refillTarget });
+                    shotRefillTarget: board.refillTarget,
+                    extras: drugPlan.amount > 0 ? [{ selfId: drugPlan.selfId, amount: drugPlan.amount, funding: drugPlan.funding }] : [] });
                 if (!current() || !LifeState.hotRow(bot.fetchId())) return;
                 const lines = basket.receipts.flatMap(row => row.lines || []);
                 const potion = lines.find(row => Number(row.selfId) === Number(potionPlan.selfId));

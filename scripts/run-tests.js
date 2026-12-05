@@ -426,6 +426,7 @@ const tests = [
     'tests/test_bot_combat_skill_selection.js',
     'tests/test_bot_mana_price.js',
     'tests/test_bot_healing_potions.js',
+    'tests/test_mana_drug.js',
     'tests/test_bot_raid_safety.js',
     'tests/test_opportunistic_raids.js',
     'tests/test_raid_buff_composition.js',

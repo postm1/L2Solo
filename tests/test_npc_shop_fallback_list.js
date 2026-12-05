@@ -14,7 +14,7 @@ const BuyShop = invoke('GameServer/World/Generics/NpcBypasses/BuyShop');
 // C4 no-grade shots are sold by grocers; D+ production stays with crafters.
 // The fallback keeps its authored items and adds only the two sourced NG rows.
 const rows = NpcShopBuyLists.fetchFallback('grocer');
-assert.deepStrictEqual(rows.map((row) => row.selfId), [1060, 1061, 1831, 1833, 736, 737, 1835, 3947, 735, 1062, 1863, 17]);
+assert.deepStrictEqual(rows.map((row) => row.selfId), [1060, 1061, 726, 1831, 1833, 736, 737, 1835, 3947, 735, 1062, 1863, 17]);
 assert(rows.every((row) => row.price > 0), 'every fallback row has a price');
 
 const session = {

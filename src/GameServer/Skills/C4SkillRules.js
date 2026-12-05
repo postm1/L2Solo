@@ -771,7 +771,7 @@ const RULES = {
     4115: { skillType: HEAL, trait: 'heal', target: 'friendly', ssBoost: 0 },
     2001: { skillType: HOT, trait: 'buff', effect: 'red_potion', effectType: 'buff', target: 'self', baseLandRate: 100, hot: { count: 3, intervalMs: 5000, heal: 2 } },
     2002: { skillType: HOT, trait: 'buff', effect: 'healing_drug', effectType: 'buff', target: 'self', baseLandRate: 100, hot: { count: 4, intervalMs: 5000, heal: 1.5 } },
-    2003: { skillType: MANA_HOT, trait: 'buff', effect: 'mana_drug', effectType: 'buff', target: 'self', baseLandRate: 100, manaHot: { count: 4, intervalMs: 5000, heal: 1.5 } },
+    2003: { skillType: MANA_HOT, trait: 'buff', effect: 'mana_drug', effectType: 'buff', target: 'self', baseLandRate: 100, manaHot: { count: 60, intervalMs: 1000, heal: 5 } },
     2004: { skillType: NOT_DONE, trait: 'not_done', target: 'none', ssBoost: 0 },
     2005: { skillType: MANA_HEAL, trait: 'mana', target: 'self', ssBoost: 0, manaPowerByLevel: [400] },
     2006: { skillType: ENCHANT_WEAPON, trait: 'enchant', target: 'item', ssBoost: 0 },

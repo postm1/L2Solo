@@ -5,6 +5,7 @@ const BotRoles       = invoke('GameServer/Bot/AI/BotRoles');
 const BotClassPolicy = invoke('GameServer/Bot/AI/BotClassPolicy');
 const RestPolicy     = invoke('GameServer/Bot/AI/RestPolicy');
 const RestPotion     = invoke('GameServer/Bot/AI/RestPotion');
+const ManaDrugStock  = invoke('GameServer/Bot/AI/ManaDrugStock');
 const PartyAwareness = invoke('GameServer/Bot/AI/PartyAwareness');
 const PartyCompanionService = invoke('GameServer/Bot/AI/PartyCompanionService');
 const PartyPulling = invoke('GameServer/Bot/AI/PartyPulling');
@@ -271,6 +272,9 @@ module.exports = {
             // Alone, a bottle may shorten the rest (RestPotion); it stays seated.
             if (BotClassPolicy.modeFor(bot, { session }) === 'solo_pve'
                 && RestPotion.tryBetweenFights(session, bot, () => SummonerTactics.petRestView(bot))) return;
+            // A mana drug in the bag tops the MP up faster than sitting
+            // (ManaDrugStock.tryUse, the 80% line); it stays seated.
+            if (ManaDrugStock.tryUse(session, bot, { reason: 'rest_saved' })) return;
             if (maybeCastManaRegeneration(session, bot, Generics)) return;
             if (restsSeated(session, bot)) posture(session, bot, true);
             else posture(session, bot, false);

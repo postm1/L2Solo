@@ -25,6 +25,7 @@ const SpoilSweep = invoke('GameServer/Npc/SpoilSweep');
 const EffectRestrictions = invoke('GameServer/Effects/EffectRestrictions');
 const BotRangedCombatPositioning = invoke('GameServer/Bot/AI/BotRangedCombatPositioning');
 const HealingPotionStock = invoke('GameServer/Bot/AI/HealingPotionStock');
+const ManaDrugStock = invoke('GameServer/Bot/AI/ManaDrugStock');
 const SoloSelfHeal = invoke('GameServer/Bot/AI/SoloSelfHeal');
 const BotClassPolicy = invoke('GameServer/Bot/AI/BotClassPolicy');
 const { performance } = require('perf_hooks');
@@ -799,6 +800,12 @@ const BotAI = {
         // routine topping-off. The policy also blocks repeats for the same
         // target and while a previous potion HoT remains active.
         if (HealingPotionStock.tryUseInCombat(session, bot, npc, { role, pvp: options.pvp === true })) {
+            return true;
+        }
+        // A mana drug is a resource top-up, not a survival drink: it follows
+        // the HP potion's own rules and drinks below the 80% mana line
+        // (ManaDrugStock.tryUse).
+        if (ManaDrugStock.tryUse(session, bot, { reason: 'low_mana_active_combat' })) {
             return true;
         }
         // A solo bot on mobs heals itself by the rule hot and cold share.

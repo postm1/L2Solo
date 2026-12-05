@@ -5554,10 +5554,10 @@ assert.strictEqual(EffectStore.impairments(mobMirageTarget).confused, true, 'Sea
 
 const manaDrugData = activeSkills.find((entry) => entry.selfId === 2003);
 assert(manaDrugData, 'Mana drug should be present in active skills data');
-assert.strictEqual(manaDrugData.time.buff, 20000, 'Mana drug active data should preserve sourced MPHOT duration');
+assert.strictEqual(manaDrugData.time.buff, 60000, 'Mana drug active data should carry the minute-long MPHOT duration (our change)');
 assert.strictEqual(manaDrugData.levels[0].power, 1, 'Mana drug active data should preserve sourced power 1');
 const manaDrugTarget = statActor();
-const manaDrug = skill({ selfId: 2003, name: 'Mana drug', spell: false, power: 1, level: 1, distance: -1, buff: 20000 });
+const manaDrug = skill({ selfId: 2003, name: 'Mana drug', spell: false, power: 1, level: 1, distance: -1, buff: 60000 });
 const manaDrugOutcome = SkillEffects.execute(session(), caster, manaDrugTarget, manaDrug, {
     magicSkill: false,
     rng: () => 0,
@@ -5565,7 +5565,11 @@ const manaDrugOutcome = SkillEffects.execute(session(), caster, manaDrugTarget, 
 });
 assert.strictEqual(manaDrug.fetchSkillType(), C4SkillRules.MANA_HOT, 'Mana drug should resolve to sourced MPHOT semantics');
 assert.strictEqual(manaDrug.fetchTargetKind(), 'self', 'Mana drug should preserve sourced self target semantics');
-assert.deepStrictEqual(manaDrugOutcome.effect.manaHot, { count: 4, intervalMs: 5000, heal: 1.5 }, 'Mana drug should use sourced ManaHealOverTime ticks');
+assert.deepStrictEqual(manaDrugOutcome.effect.manaHot, { count: 60, intervalMs: 1000, heal: 5 },
+    'Mana drug should run one MP a second for a minute: 300 MP per dose (our change)');
+const manaDrugLeft = manaDrugOutcome.effect.expiresAt - Date.now();
+assert(manaDrugLeft <= 60000 && manaDrugLeft > 59000,
+    'the dose should outlive its ticks: the sixty-second buff must not cut the manaHot short');
 assert(manaDrugTarget.effectTimers[manaDrugOutcome.effect.key], 'Mana drug should start a runtime mana-over-time ticker');
 EffectStore.remove(manaDrugTarget, manaDrugOutcome.effect.key);
 

@@ -1404,6 +1404,13 @@ const geodataOnly = process.argv.includes('--geodata');
 const defaultConfigTests = new Set([
     'tests/test_economy_model_fight_matchup.js',
     'tests/test_pure_loot_chance.js',
+    // Old-path (group-gated drop) fixtures: bAllowPureLootChance in a developer
+    // local.ini would divert these past their rewardGroupRoll/selectDropItem
+    // mocks, so they run on the checked-in config where the flag is off.
+    'tests/test_npc_reward_non_stackable_amount.js',
+    'tests/test_hot_ground_loot.js',
+    'tests/test_hot_background_party.js',
+    'tests/test_c4_grand_bosses.js',
     'tests/test_clan_war_operations.js',
     'tests/test_bot_background_drops.js',
     'tests/test_spot_value_table.js',

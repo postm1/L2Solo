@@ -30,6 +30,11 @@ function skillExec(session, actor, data) {
     if (!skill || !canStartSkill(session, actor, data)) return;
     const SpoilSweep = invoke('GameServer/Npc/SpoilSweep');
 
+    function startCast(target) {
+        if (data.raidHealRequestId && !invoke('GameServer/Bot/AI/RaidHealQueue').beginRequest(session, data.raidHealRequestId)) return;
+        actor.attack.remoteHit(session, target, skill);
+    }
+
     function scheduleCast(target, callback, options) {
         // Target lookups and approaches outlive the request's initial action
         // check. A different request may have started casting or swinging.
@@ -62,7 +67,7 @@ function skillExec(session, actor, data) {
     // Lisvus. Attack.resolveSkillTargets expands them to the eligible party,
     // clan/alliance or dead-clan members inside the sourced radius.
     if (['party', 'ally', 'corpse_ally'].includes(skill.fetchTargetKind())) {
-        actor.attack.remoteHit(session, actor, skill);
+        startCast(actor);
         return;
     }
 
@@ -110,12 +115,12 @@ function skillExec(session, actor, data) {
                 actor.attack.remoteHit(session, npc, skill);
             }
         }, { allowDeadTarget: SpoilSweep.isSweepSkill(data.selfId)
-            && String(session?.accountId || '').startsWith('bot_') });
+            && (session.playerAutopilot || String(session?.accountId || '').startsWith('bot_')) });
     }).catch(() => {
         World.fetchUser(data.id).then((user) => {
             scheduleCast(user, () => {
                 if (skill.fetchTargetKind() !== 'enemy') {
-                    actor.attack.remoteHit(session, user, skill);
+                    startCast(user);
                 }
                 else if (data.ctrl || user.fetchPvpFlag?.() > 0 || user.fetchKarma?.() > 0
                     || require('../../Siege/Runtime').enemies(actor, user)) {

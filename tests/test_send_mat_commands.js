@@ -86,13 +86,22 @@ function restoreAll() {
 
 // --- the material filter ---------------------------------------------------
 
-assert.strictEqual(SendMat.isMaterial(material(1, 1864, 10)), true, 'stackable materials are materials');
+assert.strictEqual(SendMat.isMaterial(material(1, 1864, 10)), true, 'stackable Other.Material items are materials');
 assert.strictEqual(SendMat.isMaterial(material(2, 57, 500)), false, 'Adena is currency, not a material');
 assert.strictEqual(SendMat.isMaterial(material(3, 627, 1, { stackable: false, kind: 'Armor.Shield' })), false, 'equipment is not a material');
 assert.strictEqual(SendMat.isMaterial(material(4, 1864, 5, { equipped: true })), false, 'equipped stacks stay in the bag');
 assert.strictEqual(SendMat.isMaterial(material(5, 1252, 1, { kind: 'Other.Quest' })), false, 'quest items never move');
 assert.strictEqual(SendMat.isMaterial(material(6, 6840, 1)), false, 'regalia never move');
 assert.strictEqual(SendMat.isMaterial(material(7, 1864, 1, { class2: 3 })), false, 'class 2 type 3 items never move');
+assert.strictEqual(SendMat.isMaterial(material(8, 726, 10, { kind: 'Other.Potion', consumable: true })), false, 'mana drugs are consumables');
+assert.strictEqual(SendMat.isMaterial(material(9, 727, 2, { kind: 'Other.Potion' })), false, 'healing potions are consumables');
+assert.strictEqual(SendMat.isMaterial(material(13, 736, 3, { kind: 'Other.Scroll', consumable: true })), false, 'enchant and escape scrolls are consumables');
+assert.strictEqual(SendMat.isMaterial(material(14, 4629, 5, { kind: 'Other.Scroll' })), false, 'soul crystals stay even without the consumable flag');
+assert.strictEqual(SendMat.isMaterial(material(15, 1463, 500, { kind: 'Other.Shot' })), false, 'soulshots are consumables even without the flag');
+assert.strictEqual(SendMat.isMaterial(material(16, 7, 300, { kind: 'Other.Arrow' })), false, 'arrows are consumables');
+assert.strictEqual(SendMat.isMaterial(material(17, 3032, 1, { kind: 'Other.Recipe' })), false, 'recipes never move');
+assert.strictEqual(SendMat.isMaterial(material(18, 4445, 2, { kind: 'Other.Tattoo' })), false, 'dyes never move');
+assert.strictEqual(SendMat.isMaterial(material(19, 5575, 1, { kind: 'Other.None' })), false, 'uncategorized items never move');
 
 // --- .send_pl_mat_private --------------------------------------------------
 

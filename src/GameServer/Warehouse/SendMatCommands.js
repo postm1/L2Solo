@@ -5,9 +5,13 @@
 //   .send_pl_mat_private  - the hero's bag to his personal (account) warehouse
 //   .send_pl_mat_guild    - the hero's bag to his clan warehouse
 //   .send_party_mat_guild - the hero's party bots' bags to their clans' warehouses
-// "Materials" means whole stacks of depositable items (WarehouseItemRules)
-// that stack: equipment, pets, regalia, quest items and Adena (currency, the
-// clan treasury's stock) never move.
+// "Materials" is the item catalog's own materials category (the
+// KnowledgeBaseService.itemCategory mapping): whole stacks of kind
+// Other.Material that stack and deposit. Everything else stays in the bag -
+// consumables (potions, mana drugs, scrolls incl. the soul crystals and
+// enchant scrolls, soul/spirit shots, arrows), recipes, quest items,
+// equipment, pets, regalia, dyes and Adena (currency, the clan treasury's
+// stock).
 
 const { canDeposit } = require('./WarehouseItemRules');
 const ServerResponse = invoke('GameServer/Network/Response');
@@ -24,10 +28,12 @@ function reply(session, text) {
     session.dataSendToMe(ServerResponse.speak(session.actor, { kind: 0, text }));
 }
 
-// Whole stacks of depositable stackables: the materials these commands move.
+// Whole stacks of depositable Other.Material items: the materials these
+// commands move (see the file header for what stays behind).
 function isMaterial(item) {
     return Number(item.fetchSelfId?.()) !== ADENA
         && item.fetchStackable?.() === true
+        && String(item.fetchKind?.() || '') === 'Other.Material'
         && canDeposit(item);
 }
 

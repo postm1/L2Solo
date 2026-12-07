@@ -171,6 +171,13 @@ function dispatchLocalCommand(session, data) {
     if (invoke('GameServer/Bot/AI/PlayerPartyPreset').handleCommand(session, data.text)) return true;
     if (invoke('GameServer/Bot/AI/ClanCommandParty').handleCommand(session, data.text)) return true;
 
+    const sendMatCommand = /^\.send_(?:pl_mat_private|pl_mat_guild|party_mat_guild)$/i.exec(String(data.text || '').trim());
+    if (sendMatCommand) {
+        invoke('GameServer/Warehouse/SendMatCommands').dispatch(session, sendMatCommand[0].toLowerCase())
+            .catch((error) => utils.infoWarn('SendMat', 'command failed: %s', error?.message || String(error)));
+        return true;
+    }
+
     if (data.text === '.leave') {
         const World = invoke('GameServer/World/World');
         World.dismissParty(session, session.actor);

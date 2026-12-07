@@ -949,6 +949,7 @@ const tests = [
     'tests/test_npc_sell_transaction.js',
     'tests/test_sell_junk_packet_bounds.js',
     'tests/test_personal_warehouse.js',
+    'tests/test_send_mat_commands.js',
     'tests/test_account_warehouse.js',
     'tests/test_player_autopilot.js',
     'tests/test_clan_player_warehouse.js',

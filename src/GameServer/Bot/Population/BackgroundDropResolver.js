@@ -95,10 +95,32 @@ function progressionForFight({ spot, npcSelfId = 0, rng = Math.random } = {}) {
     };
 }
 
+// bAllowPureLootChance's cold mirror of the group loop in rollRewardsForFight:
+// every item of every group rolls its own chance, so one group can land
+// several items into the same fight. Adena and the maxItems cap keep the old
+// loop's rules.
+function rollPureRewardsForFight(rewardData, defeatedNpcLevel, killerLevel, rng, maxItems) {
+    const result = { adena: 0, items: [] };
+    const context = { npcLevel: defeatedNpcLevel, killerLevel: Number(killerLevel || 0) };
+    for (const group of rewardData.rewards || []) {
+        for (const { item, amount } of ProgressionRates.rollPureDropGroup(group, 'drop', context, rng)) {
+            if (Number(item.selfId) === 57) result.adena += amount;
+            else if (result.items.length < maxItems) {
+                const snapshot = itemSnapshot(item, amount, defeatedNpcLevel);
+                if (snapshot) result.items.push(snapshot);
+            }
+        }
+    }
+    return result;
+}
+
 function rollRewardsForFight({ spot, killerLevel, npcSelfId = 0, rng = Math.random, maxItems = Number.POSITIVE_INFINITY } = {}) {
     const rewardData = rewardDataForSpot(spot, rng, npcSelfId);
     if (!rewardData) return null;
     const defeatedNpcLevel = sourceMobLevel(rewardData, spot, npcSelfId);
+    if (ProgressionRates.pureLootChanceEnabled()) {
+        return rollPureRewardsForFight(rewardData, defeatedNpcLevel, killerLevel, rng, maxItems);
+    }
     const result = { adena: 0, items: [] };
     for (const group of rewardData.rewards || []) {
         const groupRoll = ProgressionRates.rewardGroupRoll(group, 'drop', {

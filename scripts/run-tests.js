@@ -984,6 +984,7 @@ const tests = [
     'tests/test_pickup_session_lifecycle.js',
     'tests/test_pickup_c4_timing.js',
     'tests/test_npc_reward_non_stackable_amount.js',
+    'tests/test_pure_loot_chance.js',
     'tests/test_party_hud_throttle.js',
     'tests/test_native_party_ui.js',
     'tests/test_native_finder_ui.js',
@@ -1401,6 +1402,7 @@ const geodataOnly = process.argv.includes('--geodata');
 // Fixtures that rely on the checked-in configuration.
 const defaultConfigTests = new Set([
     'tests/test_economy_model_fight_matchup.js',
+    'tests/test_pure_loot_chance.js',
     'tests/test_clan_war_operations.js',
     'tests/test_bot_background_drops.js',
     'tests/test_spot_value_table.js',

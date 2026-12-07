@@ -272,6 +272,42 @@ function spoilItemPlan(group, item, context = {}) {
     };
 }
 
+// local.ini's General.bAllowPureLootChance: ordinary drop groups stop gating a
+// single winner. Every item of a group carries its own roll, so one group can
+// land several items from one kill. dropChanceRate scales each item's chance.
+// Unset or false keeps the group-gated path (rewardGroupRoll + selectDropItem).
+function pureLootChanceEnabled() {
+    const flag = global.options?.default?.General?.bAllowPureLootChance;
+    return flag === true || flag === 'true';
+}
+
+// bAllowPureLootChance's counterpart of rewardGroupRoll + selectDropItem.
+// Each item's chance is the group overall times its share, scaled by the same
+// rate the group roll would spend (drop rate, Deep Blue penalty, the Adena
+// split) and capped at 100 like rollGroup. Amounts keep the old path's rule:
+// a landed item's quantity comes from the base rate, never the penalized one.
+// The result shape matches rollSpoilGroup: [{ item, amount }].
+function rollPureDropGroup(group, kind = 'drop', context = {}, rng = Math.random) {
+    const current = profile();
+    const rule = deepBlueRule(context);
+    const baseRate = groupRate(group, kind);
+    let rate = baseRate;
+    if (rule.active) {
+        rate *= rule.chanceMultiplier;
+        if ((group.items || []).some((item) => Number(item.selfId) === 57)) {
+            rate = current.drop > 0 ? rate / current.drop : 0;
+        }
+    }
+    const landed = [];
+    for (const item of group?.items || []) {
+        const scaled = dropItemBaseChance(group, item) * rate;
+        const chance = Math.min(100, Math.max(rule.minimumChance, scaled));
+        if (!(chance > 0 && rng() * 100 <= chance)) continue;
+        landed.push({ item, amount: rollDropAmount(group, item, baseRate, rng) });
+    }
+    return landed;
+}
+
 // Every spoil item is independent, including items sharing an authored group.
 function rollSpoilGroup(group, context = {}, rng = Math.random) {
     const landed = [];
@@ -307,6 +343,8 @@ module.exports = {
     deepBluePenaltyPercent,
     rewardGroupRoll,
     scaleAmount,
+    pureLootChanceEnabled,
+    rollPureDropGroup,
     spoilItemPlan,
     rollSpoilGroup
 };

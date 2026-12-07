@@ -68,6 +68,18 @@ function spawnGroundDrop(world, session, npc, selfId, amount) {
     });
 }
 
+// bAllowPureLootChance (local.ini General): every item of every group rolls
+// its own chance through ProgressionRates.rollPureDropGroup, so one group can
+// drop several items from a single kill. The group-gated loop in npcRewards
+// stays untouched for the flag's false/unset case.
+function pureNpcRewards(world, session, npc, rewards, rewardContext) {
+    rewards.forEach((reward) => {
+        for (const { item, amount } of ProgressionRates.rollPureDropGroup(reward, 'drop', rewardContext)) {
+            awardDrop(world, session, npc, item.selfId, amount);
+        }
+    });
+}
+
 function npcRewards(session, npc) {
     DataCache.fetchNpcRewardsFromSelfId(npc.fetchSelfId(), (result) => {
         const rewards = result.rewards ?? [];
@@ -77,6 +89,11 @@ function npcRewards(session, npc) {
             killerLevel: dropState.dropLastAttackerLevel ?? session?.actor?.fetchLevel?.(),
             attackerLevels: dropState.dropAttackerLevels ?? []
         };
+
+        if (ProgressionRates.pureLootChanceEnabled()) {
+            pureNpcRewards(this, session, npc, rewards, rewardContext);
+            return;
+        }
 
         rewards.forEach((reward) => {
             const groupRoll = ProgressionRates.rewardGroupRoll(reward, 'drop', rewardContext);

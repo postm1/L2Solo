@@ -153,6 +153,25 @@ function isRaidBossDefinition(definition) {
     return definition?.npc?.template?.raidBoss === true;
 }
 
+// General.monsterSpawnSpeed: how many times faster ordinary monsters return
+// after death (2 = twice the retail speed, 0.5 = half as fast). Unset,
+// malformed or non-positive keeps the retail speed. Only ordinary Monster-
+// kind mobs quicken: respawnDelayForDefinitionMs returns the epic and raid
+// windows before the speed is consulted, and the kind check keeps super
+// bosses (kind Boss) out. Grand-boss encounter minions (Guard Ant and the
+// rest of c4_grand_bosses.json's minion list) are excluded too, even though
+// their templates say Monster.
+function monsterSpawnSpeed() {
+    const configured = Number(global.options?.default?.General?.monsterSpawnSpeed);
+    return Number.isFinite(configured) && configured > 0 ? configured : 1;
+}
+
+function quickensMonster(definition) {
+    const npc = definition?.npc;
+    return npc?.template?.kind === 'Monster'
+        && !require('../../RaidBoss/GrandBossRules').isEncounterNpc(npc);
+}
+
 function raidBossId(definition) {
     return Number(definition?.spawn?.selfId || definition?.npc?.selfId || 0);
 }
@@ -384,7 +403,11 @@ module.exports.respawnDelayMs = function respawnDelayMs(spawn, random = Math.ran
 module.exports.respawnDelayForDefinitionMs = function respawnDelayForDefinitionMs(definition, random = Math.random) {
     const epicDelay = require('../../RaidBoss/GrandBossRules').respawnDelayMs(definition?.npc, random);
     if (epicDelay !== null) return epicDelay;
-    return isRaidBossDefinition(definition)
-        ? require('../../RaidBoss/RespawnPolicy').RESPAWN_DELAY_MS
-        : module.exports.respawnDelayMs(definition?.spawn, random);
+    if (isRaidBossDefinition(definition))
+        return require('../../RaidBoss/RespawnPolicy').RESPAWN_DELAY_MS;
+    const delay = module.exports.respawnDelayMs(definition?.spawn, random);
+    // monsterSpawnSpeed only quickens ordinary monsters: the epic and raid
+    // windows returned above, and super bosses fail the kind check here.
+    return quickensMonster(definition) ? Math.round(delay / monsterSpawnSpeed()) : delay;
 };
+module.exports.monsterSpawnSpeed = monsterSpawnSpeed;

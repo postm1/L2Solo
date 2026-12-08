@@ -122,6 +122,31 @@ assert.strictEqual(SendMat.isSendable(material(20, 1458, 100, { kind: 'Other.Non
 assert.strictEqual(SendMat.isSendable(material(21, 1462, 100, { kind: 'Other.None' })), true, 'an S-grade crystal moves');
 assert.strictEqual(SendMat.isSendable(material(22, 5575, 1, { kind: 'Other.None' })), false, 'uncategorized items never move');
 
+// --- the resource set builds once ---------------------------------------------
+
+// The filter above already triggered the one build from the frozen recipe
+// source; from here on no lookup may touch the recipe source again - the
+// cached id set has to answer every later item.
+function resourceSetBuildsOnce() {
+    const originalInvoke = global.invoke;
+    let touches = 0;
+    global.invoke = (module) => {
+        if (module === 'GameServer/Items/C4RecipeItems') touches += 1;
+        return originalInvoke(module);
+    };
+    try {
+        for (let index = 0; index < 25; index += 1) {
+            assert.strictEqual(SendMat.isSendable(material(100 + index, 1864, 1)), true,
+                'a cached general resource keeps answering');
+            assert.strictEqual(SendMat.isSendable(material(200 + index, 2005, 1)), false,
+                'a cached part keeps staying');
+        }
+    } finally {
+        global.invoke = originalInvoke;
+    }
+    assert.strictEqual(touches, 0, 'the cached resource set never re-reads the recipe source');
+}
+
 // --- .send_pl_mat_private --------------------------------------------------
 
 async function personalHappyPath() {
@@ -356,6 +381,8 @@ stub(CharacterWriteQueue, 'flushCharacter', () => Promise.resolve());
 stub(ClanWarehouse, 'clanFor', () => { throw Error('unused'); });
 
 (async () => {
+    resourceSetBuildsOnce();
+    console.log('PASS the resource set builds once from the recipe source and answers from cache');
     await personalHappyPath();
     console.log('PASS .send_pl_mat_private moves whole material stacks');
     await personalEmpty();

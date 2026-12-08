@@ -87,11 +87,20 @@ function restoreAll() {
 // --- the sendable filter ----------------------------------------------------
 
 // The recipe graph's multi-product ingredients are the ordinary resources;
-// single-product ones are dedicated equipment parts (or intermediates), kept
-// for crafting. membership pins below; the Other.Material kind filter in the
-// predicate keeps non-material ingredients (potions, shots) out of the send.
+// single-product ones are dedicated equipment parts (their products are never
+// consumed as materials), except the intermediate links of the material
+// chains (Charcoal -> Cokes, Stone of Purity -> Varnish of Purity, Metallic
+// Thread -> Durable Metal Plate), whose products are themselves materials.
+// The Other.Material kind filter in the predicate keeps non-material
+// ingredients (crystals, shots, recipes) out of the send.
 assert.strictEqual(SendMat.isSendable(material(1, 1864, 10)), true, 'Stem: a multi-product material is a general resource');
 assert.strictEqual(SendMat.isSendable(material(2, 1869, 10)), true, 'Iron Ore: a multi-product material is a general resource');
+assert.strictEqual(SendMat.isSendable(material(23, 1871, 10)), true, 'Charcoal: a chain intermediate moves');
+assert.strictEqual(SendMat.isSendable(material(24, 1875, 10)), true, 'Stone of Purity: a chain intermediate moves');
+assert.strictEqual(SendMat.isSendable(material(25, 5549, 10)), true, 'Metallic Thread: a chain intermediate moves');
+assert.strictEqual(SendMat.isSendable(material(26, 1879, 10)), true, 'Cokes: the chain product is a multi-product material');
+assert.strictEqual(SendMat.isSendable(material(27, 1887, 10)), true, 'Varnish of Purity: the chain product is a multi-product material');
+assert.strictEqual(SendMat.isSendable(material(28, 5550, 10)), true, 'Durable Metal Plate: the chain product is a multi-product material');
 assert.strictEqual(SendMat.isSendable(material(3, 57, 500)), false, 'Adena is currency, not a material');
 assert.strictEqual(SendMat.isSendable(material(4, 627, 1, { stackable: false, kind: 'Armor.Shield' })), false, 'equipment is not a material');
 assert.strictEqual(SendMat.isSendable(material(5, 1864, 5, { equipped: true })), false, 'equipped stacks stay in the bag');

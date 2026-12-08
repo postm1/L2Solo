@@ -8,10 +8,13 @@
 // These commands move the ordinary resources only: whole stacks of general
 // crafting materials - the item-catalog Other.Material entries the committed
 // recipe graph shows feeding more than one final product (Stem, Thread,
-// Animal Skin, Iron Ore, Steel, the molds and Gemstones and the rest) - plus
-// the dyes (the Other.Tattoo category) and every grade of crystallize
-// Crystal. Weapon, bow, armor and jewelry parts - Other.Material entries
-// feeding exactly one product (a sword Blade, a bow Shaft, an earring
+// Animal Skin, Iron Ore, Steel, the molds and Gemstones and the rest), and
+// the intermediate links of the material chains (Charcoal, Stone of Purity,
+// Metallic Thread: single-product materials whose product is itself
+// consumed as a material somewhere) - plus the dyes (the Other.Tattoo
+// category) and every grade of crystallize Crystal. Weapon, bow, armor and
+// jewelry parts - Other.Material entries feeding exactly one product that
+// is never consumed as a material (a sword Blade, a bow Shaft, an earring
 // Gemstone, a breastplate Part) - stay in the bag for crafting, as do
 // consumables (potions, mana drugs, scrolls incl. the soul crystals and
 // enchant scrolls, soul/spirit shots, arrows), recipes, quest items,
@@ -37,15 +40,20 @@ function reply(session, text) {
 
 // A material the recipe graph feeds into several final products is an
 // ordinary crafting and shop resource; one feeding a single product is that
-// product's dedicated part and stays behind. The set builds once from the
-// frozen recipe source (the CSV has no live reload), keyed off productId so
-// the 70%/100% recipe variants of the same product count once.
+// product's dedicated part and stays behind - unless that product is itself
+// consumed as a material somewhere, an intermediate link of a material chain
+// (Charcoal -> Cokes, Stone of Purity -> Varnish of Purity, Metallic Thread
+// -> Durable Metal Plate). The set builds once from the frozen recipe source
+// (the CSV has no live reload), keyed off productId so the 70%/100% recipe
+// variants of the same product count once.
 let generalResources = null;
 function resourcesBySelfId() {
     if (!generalResources) {
         const products = new Map();
+        const ingredients = new Set();
         for (const recipe of invoke('GameServer/Items/C4RecipeItems').nativeSource().rows) {
             for (const material of recipe.materials) {
+                ingredients.add(material.selfId);
                 if (material.selfId === recipe.productId) continue;
                 const owners = products.get(material.selfId) || new Set();
                 owners.add(recipe.productId);
@@ -53,7 +61,11 @@ function resourcesBySelfId() {
             }
         }
         generalResources = new Set([...products]
-            .filter(([, owners]) => owners.size > 1)
+            .filter(([, owners]) => {
+                if (owners.size > 1) return true;
+                const [only] = owners;
+                return ingredients.has(only);
+            })
             .map(([selfId]) => selfId));
     }
     return generalResources;

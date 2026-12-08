@@ -84,30 +84,44 @@ function restoreAll() {
     }
 }
 
-// --- the material filter ---------------------------------------------------
+// --- the sendable filter ----------------------------------------------------
 
-assert.strictEqual(SendMat.isMaterial(material(1, 1864, 10)), true, 'stackable Other.Material items are materials');
-assert.strictEqual(SendMat.isMaterial(material(2, 57, 500)), false, 'Adena is currency, not a material');
-assert.strictEqual(SendMat.isMaterial(material(3, 627, 1, { stackable: false, kind: 'Armor.Shield' })), false, 'equipment is not a material');
-assert.strictEqual(SendMat.isMaterial(material(4, 1864, 5, { equipped: true })), false, 'equipped stacks stay in the bag');
-assert.strictEqual(SendMat.isMaterial(material(5, 1252, 1, { kind: 'Other.Quest' })), false, 'quest items never move');
-assert.strictEqual(SendMat.isMaterial(material(6, 6840, 1)), false, 'regalia never move');
-assert.strictEqual(SendMat.isMaterial(material(7, 1864, 1, { class2: 3 })), false, 'class 2 type 3 items never move');
-assert.strictEqual(SendMat.isMaterial(material(8, 726, 10, { kind: 'Other.Potion', consumable: true })), false, 'mana drugs are consumables');
-assert.strictEqual(SendMat.isMaterial(material(9, 727, 2, { kind: 'Other.Potion' })), false, 'healing potions are consumables');
-assert.strictEqual(SendMat.isMaterial(material(13, 736, 3, { kind: 'Other.Scroll', consumable: true })), false, 'enchant and escape scrolls are consumables');
-assert.strictEqual(SendMat.isMaterial(material(14, 4629, 5, { kind: 'Other.Scroll' })), false, 'soul crystals stay even without the consumable flag');
-assert.strictEqual(SendMat.isMaterial(material(15, 1463, 500, { kind: 'Other.Shot' })), false, 'soulshots are consumables even without the flag');
-assert.strictEqual(SendMat.isMaterial(material(16, 7, 300, { kind: 'Other.Arrow' })), false, 'arrows are consumables');
-assert.strictEqual(SendMat.isMaterial(material(17, 3032, 1, { kind: 'Other.Recipe' })), false, 'recipes never move');
-assert.strictEqual(SendMat.isMaterial(material(18, 4445, 2, { kind: 'Other.Tattoo' })), false, 'dyes never move');
-assert.strictEqual(SendMat.isMaterial(material(19, 5575, 1, { kind: 'Other.None' })), false, 'uncategorized items never move');
+// The recipe graph's multi-product ingredients are the ordinary resources;
+// single-product ones are dedicated equipment parts (or intermediates), kept
+// for crafting. membership pins below; the Other.Material kind filter in the
+// predicate keeps non-material ingredients (potions, shots) out of the send.
+assert.strictEqual(SendMat.isSendable(material(1, 1864, 10)), true, 'Stem: a multi-product material is a general resource');
+assert.strictEqual(SendMat.isSendable(material(2, 1869, 10)), true, 'Iron Ore: a multi-product material is a general resource');
+assert.strictEqual(SendMat.isSendable(material(3, 57, 500)), false, 'Adena is currency, not a material');
+assert.strictEqual(SendMat.isSendable(material(4, 627, 1, { stackable: false, kind: 'Armor.Shield' })), false, 'equipment is not a material');
+assert.strictEqual(SendMat.isSendable(material(5, 1864, 5, { equipped: true })), false, 'equipped stacks stay in the bag');
+assert.strictEqual(SendMat.isSendable(material(6, 1252, 1, { kind: 'Other.Quest' })), false, 'quest items never move');
+assert.strictEqual(SendMat.isSendable(material(7, 6840, 1)), false, 'regalia never move');
+assert.strictEqual(SendMat.isSendable(material(8, 1864, 1, { class2: 3 })), false, 'class 2 type 3 items never move');
+assert.strictEqual(SendMat.isSendable(material(9, 726, 10, { kind: 'Other.Potion', consumable: true })), false, 'mana drugs are consumables');
+assert.strictEqual(SendMat.isSendable(material(10, 727, 2, { kind: 'Other.Potion' })), false, 'healing potions are consumables');
+assert.strictEqual(SendMat.isSendable(material(11, 736, 3, { kind: 'Other.Scroll', consumable: true })), false, 'enchant and escape scrolls are consumables');
+assert.strictEqual(SendMat.isSendable(material(12, 4629, 5, { kind: 'Other.Scroll' })), false, 'soul crystals stay even without the consumable flag');
+assert.strictEqual(SendMat.isSendable(material(13, 1463, 500, { kind: 'Other.Shot' })), false, 'soulshots are consumables even without the flag');
+assert.strictEqual(SendMat.isSendable(material(14, 7, 300, { kind: 'Other.Arrow' })), false, 'arrows are consumables');
+assert.strictEqual(SendMat.isSendable(material(15, 3032, 1, { kind: 'Other.Recipe' })), false, 'recipes never move');
+assert.strictEqual(SendMat.isSendable(material(16, 2005, 4)), false, 'a single-product sword blade stays for crafting');
+assert.strictEqual(SendMat.isSendable(material(17, 1901, 4)), false, "a single-product earring stone stays for crafting");
+assert.strictEqual(SendMat.isSendable(material(18, 999, 4)), false, 'a material no committed recipe consumes never moves');
+assert.strictEqual(SendMat.isSendable(material(19, 4445, 2, { kind: 'Other.Tattoo' })), true, 'a dye moves');
+assert.strictEqual(SendMat.isSendable(material(20, 1458, 100, { kind: 'Other.None' })), true, 'a D-grade crystal moves');
+assert.strictEqual(SendMat.isSendable(material(21, 1462, 100, { kind: 'Other.None' })), true, 'an S-grade crystal moves');
+assert.strictEqual(SendMat.isSendable(material(22, 5575, 1, { kind: 'Other.None' })), false, 'uncategorized items never move');
 
 // --- .send_pl_mat_private --------------------------------------------------
 
 async function personalHappyPath() {
     const weapon = material(30, 627, 1, { stackable: false, kind: 'Armor.Shield' });
-    const { session, sent } = fakeSession('player_priv', 101, 0, [material(10, 1864, 5), weapon, material(11, 999, 7)]);
+    const bladePart = material(12, 2005, 3); // Broadsword Blade: feeds one product
+    const dye = material(13, 4445, 2, { kind: 'Other.Tattoo' });
+    const crystal = material(14, 1460, 9, { kind: 'Other.None' }); // Crystal: B-Grade
+    const { session, sent } = fakeSession('player_priv', 101, 0,
+        [material(10, 1864, 5), weapon, material(11, 1869, 7), bladePart, dye, crystal]);
     const calls = [];
     let flushes = 0;
     stub(Database, 'transferPlayerWarehouseBatch', (characterId, accountId, lines, mode, validate) => {
@@ -126,13 +140,15 @@ async function personalHappyPath() {
         characterId: 101, accountId: 'player_priv', mode: 'deposit',
         lines: [
             { id: 10, selfId: 1864, amount: 5, stackable: true },
-            { id: 11, selfId: 999, amount: 7, stackable: true }
+            { id: 11, selfId: 1869, amount: 7, stackable: true },
+            { id: 13, selfId: 4445, amount: 2, stackable: true },
+            { id: 14, selfId: 1460, amount: 9, stackable: true }
         ]
-    }, 'the whole material stacks are deposited and nothing else');
+    }, 'general materials, the dye and the crystal go; the single-product part and equipment do not');
     assert.strictEqual(flushes, 1, 'the live bag is flushed before the transfer');
-    assert.deepStrictEqual(session.actor.backpack.items.map(item => item.fetchId()), [30], 'only the non-material stays');
-    assert.deepStrictEqual(replies(sent), ['Sent 2 stacks (12 items) to your personal warehouse.']);
-    assert.deepStrictEqual(itemLists(sent), [[30]], 'the client bag refresh follows the deposit');
+    assert.deepStrictEqual(session.actor.backpack.items.map(item => item.fetchId()), [30, 12], 'the equipment and the craft part stay');
+    assert.deepStrictEqual(replies(sent), ['Sent 4 stacks (23 items) to your personal warehouse.']);
+    assert.deepStrictEqual(itemLists(sent), [[30, 12]], 'the client bag refresh follows the deposit');
 }
 
 async function personalEmpty() {
@@ -179,7 +195,7 @@ async function personalFullyFull() {
 // --- .send_pl_mat_guild ----------------------------------------------------
 
 async function clanHappyPath() {
-    const { session, sent } = fakeSession('player_clan', 201, 7, [material(60, 1864, 4), material(61, 1863, 2)]);
+    const { session, sent } = fakeSession('player_clan', 201, 7, [material(60, 1864, 4), material(61, 1869, 2)]);
     const calls = [];
     stub(ClanWarehouse, 'clanFor', () => ({ id: 7, level: 3 }));
     stub(Database, 'transferPlayerInventoryBatchToClanWarehouse', (request) => {

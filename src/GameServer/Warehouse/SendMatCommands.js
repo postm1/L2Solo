@@ -5,13 +5,17 @@
 //   .send_pl_mat_private  - the hero's bag to his personal (account) warehouse
 //   .send_pl_mat_guild    - the hero's bag to his clan warehouse
 //   .send_party_mat_guild - the hero's party bots' bags to their clans' warehouses
-// "Materials" is the item catalog's own materials category (the
-// KnowledgeBaseService.itemCategory mapping): whole stacks of kind
-// Other.Material that stack and deposit. Everything else stays in the bag -
+// These commands move the ordinary resources only: whole stacks of general
+// crafting materials - the item-catalog Other.Material entries the committed
+// recipe graph shows feeding more than one final product (Stem, Thread,
+// Animal Skin, Iron Ore, Steel, the molds and Gemstones and the rest) - plus
+// the dyes (the Other.Tattoo category) and every grade of crystallize
+// Crystal. Weapon, bow, armor and jewelry parts - Other.Material entries
+// feeding exactly one product (a sword Blade, a bow Shaft, an earring
+// Gemstone, a breastplate Part) - stay in the bag for crafting, as do
 // consumables (potions, mana drugs, scrolls incl. the soul crystals and
 // enchant scrolls, soul/spirit shots, arrows), recipes, quest items,
-// equipment, pets, regalia, dyes and Adena (currency, the clan treasury's
-// stock).
+// equipment, pets, regalia and Adena (currency, the clan treasury's stock).
 
 const { canDeposit } = require('./WarehouseItemRules');
 const ServerResponse = invoke('GameServer/Network/Response');
@@ -22,24 +26,52 @@ const Limits = require('./PersonalWarehouseLimits');
 
 const MAX_LINES = 100; // transferPlayerWarehouseBatch accepts at most 100 lines
 const ADENA = 57;
+// 'Crystal: D-Grade' .. 'Crystal: S Grade', the crystallize outputs: the kind
+// catalog leaves as Other.None, so the selfIds pin the sendable crystals.
+const CRYSTALS = new Set([1458, 1459, 1460, 1461, 1462]);
 let resolveSequence = 0;
 
 function reply(session, text) {
     session.dataSendToMe(ServerResponse.speak(session.actor, { kind: 0, text }));
 }
 
-// Whole stacks of depositable Other.Material items: the materials these
-// commands move (see the file header for what stays behind).
-function isMaterial(item) {
-    return Number(item.fetchSelfId?.()) !== ADENA
-        && item.fetchStackable?.() === true
-        && String(item.fetchKind?.() || '') === 'Other.Material'
-        && canDeposit(item);
+// A material the recipe graph feeds into several final products is an
+// ordinary crafting and shop resource; one feeding a single product is that
+// product's dedicated part and stays behind. The set builds once from the
+// frozen recipe source (the CSV has no live reload), keyed off productId so
+// the 70%/100% recipe variants of the same product count once.
+let generalResources = null;
+function resourcesBySelfId() {
+    if (!generalResources) {
+        const products = new Map();
+        for (const recipe of invoke('GameServer/Items/C4RecipeItems').nativeSource().rows) {
+            for (const material of recipe.materials) {
+                if (material.selfId === recipe.productId) continue;
+                const owners = products.get(material.selfId) || new Set();
+                owners.add(recipe.productId);
+                products.set(material.selfId, owners);
+            }
+        }
+        generalResources = new Set([...products]
+            .filter(([, owners]) => owners.size > 1)
+            .map(([selfId]) => selfId));
+    }
+    return generalResources;
+}
+
+// Whole depositable stacks these commands move: the general resources, the
+// dyes and the crystals (see the file header for what stays behind).
+function isSendable(item) {
+    const selfId = Number(item.fetchSelfId?.());
+    if (selfId === ADENA || item.fetchStackable?.() !== true || !canDeposit(item)) return false;
+    const kind = String(item.fetchKind?.() || '');
+    if (kind === 'Other.Tattoo' || CRYSTALS.has(selfId)) return true;
+    return kind === 'Other.Material' && resourcesBySelfId().has(selfId);
 }
 
 function materialsOf(session) {
     const backpack = session.actor?.backpack;
-    return backpack ? backpack.fetchItems().filter(isMaterial) : [];
+    return backpack ? backpack.fetchItems().filter(isSendable) : [];
 }
 
 function unitsOf(items) {
@@ -249,4 +281,4 @@ function dispatch(session, command) {
     });
 }
 
-module.exports = { dispatch, isMaterial };
+module.exports = { dispatch, isSendable };

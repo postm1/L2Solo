@@ -120,6 +120,10 @@ assert.strictEqual(SendMat.isSendable(material(18, 999, 4)), false, 'a material 
 assert.strictEqual(SendMat.isSendable(material(19, 4445, 2, { kind: 'Other.Tattoo' })), true, 'a dye moves');
 assert.strictEqual(SendMat.isSendable(material(20, 1458, 100, { kind: 'Other.None' })), true, 'a D-grade crystal moves');
 assert.strictEqual(SendMat.isSendable(material(21, 1462, 100, { kind: 'Other.None' })), true, 'an S-grade crystal moves');
+assert.strictEqual(SendMat.isSendable(material(29, 6360, 10, { kind: 'Other' })), true, 'a Blue Seal Stone moves');
+assert.strictEqual(SendMat.isSendable(material(30, 6361, 10, { kind: 'Other' })), true, 'a Green Seal Stone moves');
+assert.strictEqual(SendMat.isSendable(material(31, 6362, 10, { kind: 'Other' })), true, 'a Red Seal Stone moves');
+assert.strictEqual(SendMat.isSendable(material(32, 6668, 10, { kind: 'Other' })), false, 'the other stackable Other-kind items (Deluxe Chest Keys) stay');
 assert.strictEqual(SendMat.isSendable(material(22, 5575, 1, { kind: 'Other.None' })), false, 'uncategorized items never move');
 
 // --- the resource set builds once ---------------------------------------------

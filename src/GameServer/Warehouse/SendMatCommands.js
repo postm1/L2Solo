@@ -12,7 +12,8 @@
 // the intermediate links of the material chains (Charcoal, Stone of Purity,
 // Metallic Thread: single-product materials whose product is itself
 // consumed as a material somewhere) - plus the dyes (the Other.Tattoo
-// category) and every grade of crystallize Crystal. Weapon, bow, armor and
+// category), every grade of crystallize Crystal and the Blue, Green and Red
+// Seal Stones. Weapon, bow, armor and
 // jewelry parts - Other.Material entries feeding exactly one product that
 // is never consumed as a material (a sword Blade, a bow Shaft, an earring
 // Gemstone, a breastplate Part) - stay in the bag for crafting, as do
@@ -32,6 +33,10 @@ const ADENA = 57;
 // 'Crystal: D-Grade' .. 'Crystal: S Grade', the crystallize outputs: the kind
 // catalog leaves as Other.None, so the selfIds pin the sendable crystals.
 const CRYSTALS = new Set([1458, 1459, 1460, 1461, 1462]);
+// Blue, Green and Red Seal Stone: the stackable necropolis drops the kind
+// catalog leaves as plain Other; the other stackable Other-kind items (the
+// Deluxe Chest Keys and friends) stay behind, so the selfIds pin the three.
+const SEAL_STONES = new Set([6360, 6361, 6362]);
 let resolveSequence = 0;
 
 function reply(session, text) {
@@ -77,7 +82,7 @@ function isSendable(item) {
     const selfId = Number(item.fetchSelfId?.());
     if (selfId === ADENA || item.fetchStackable?.() !== true || !canDeposit(item)) return false;
     const kind = String(item.fetchKind?.() || '');
-    if (kind === 'Other.Tattoo' || CRYSTALS.has(selfId)) return true;
+    if (kind === 'Other.Tattoo' || CRYSTALS.has(selfId) || SEAL_STONES.has(selfId)) return true;
     return kind === 'Other.Material' && resourcesBySelfId().has(selfId);
 }
 

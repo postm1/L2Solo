@@ -14,6 +14,8 @@ Nothing is auto-generated. Everything in the world is the result of a player's o
 
 🏗️ Work in progress. Playable.
 
+Start with the **[Playing with Bots player guide](docs/player-guide/README.md)**. Find your first party, make friends, trade, and lead your clan into raids and sieges.
+
 See [what bots can do](#what-bots-can-do-in-l2solo) and browse the [in-game commands](#in-game-commands).
 
 💬 [Discord](https://discord.gg/dXsQ8SJA7k)
@@ -107,7 +109,7 @@ For more party and trade commands, see the [in-game command reference](#in-game-
 
 ### 🏰 Castle sieges
 
-Gludio, Dion, Giran, Oren, Aden, Innadril and Goddard each have their own siege schedule. Leaders of clans level 4 and above can register at a castle messenger. Use `.siege [castle]` to direct your registered attacking parties. Eligible bot clans can also launch assaults on NPC-held castles.
+Gludio, Dion, Giran, Oren, Aden, Innadril and Goddard each have their own siege schedule. Leaders of clans level 4 and above can register at a castle messenger. Use `.siege [castle]` to command your clan parties on attack or defense. You can assign defensive posts or send a party after an enemy headquarters. Eligible bot clans can also launch assaults and defend their castles. See the [player guide to sieges](docs/player-guide/pvp-and-sieges.md) for orders and registration.
 
 Open **Castle Sieges** in World Observer for owners, countdowns, registrations and castle finances. In the desktop launcher, use **Settings → Castle sieges** to configure participation and timing.
 
@@ -116,7 +118,7 @@ Open **Castle Sieges** in World Observer for owners, countdowns, registrations a
 From the desktop launcher's **Home** screen, open **World Observer** and choose **Autopilot**. Select an offline character, then set a target level, choose a drop to collect or select **Free progression**. Choose how to handle new loot before starting. Stop the run in World Observer or sign in to the game to take control again.
 
 ## Latest updates
-
+- **2026-12-10** Castle defense, launcher, observer and server localization, Christmas event, bug fixes
 - **2026-12-06** Bug fixes
 - **2026-12-04** Castle sieges, offline character autopilot, dual-sword forging and siege settings in the launcher.
 - **2026-11-22** Clan level 5, bot Soul Crystal progression, trade and economy updates, and improved bot dialogue.
@@ -140,11 +142,11 @@ From the desktop launcher's **Home** screen, open **World Observer** and choose 
 - **2026-09-12** Bot persistent social memory and hot/cold PvP
 - **2026-09-08** Pets, striders, clan lvl 4, fixes and updates
 - **2026-09-06** Bot PvP, save game, save TP location, optimization, chat, navigation
-- **2026-09-04** Player clan warehouse use for equipment exchange, bug fixes
 
 <details>
 <summary>Earlier</summary>
-
+  
+- **2026-09-04** Player clan warehouse use for equipment exchange, bug fixes
 - **2026-09-02** AFK trade, market observer, xN mob fix
 - **2026-08-31** Expand bot world simulation, arena duels, and server knowledge tools
 - **2026-08-28** Skills, bot behavior, gear planning, and seeder fixes and improvements

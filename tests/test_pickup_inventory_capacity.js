@@ -36,7 +36,9 @@ function world(drops, award = () => {}) {
     } };
 }
 function pick(world, session, drop) { return Pickup.call(world, session, session.actor, drop); }
-function filled(count) { return Array.from({ length: count }, () => item(955)); }
+// Filler: a non-stackable datapack item (mass 120). Enchant scrolls no longer
+// qualify - they stack now - so a full bag needs plain individual objects.
+function filled(count) { return Array.from({ length: count }, () => item(1047)); }
 
 (async () => {
     await Database.init();
@@ -47,7 +49,7 @@ function filled(count) { return Array.from({ length: count }, () => item(955)); 
     Party.adenaAllocations = (source, amount) => [{ session: source, amount }];
     try {
         const full = session(filled(350));
-        const scroll = item(955), fullWorld = world([scroll]);
+        const scroll = item(1047), fullWorld = world([scroll]);
         assert.equal(pick(fullWorld, full, scroll), false);
         assert.deepEqual(fullWorld.items.spawns, [scroll], 'a rejected pickup keeps its ground object');
         assert.equal(fullWorld.awards.length, 0);
@@ -69,14 +71,14 @@ function filled(count) { return Array.from({ length: count }, () => item(955)); 
         assert.equal(pick(weightWorld, tooHeavy, heavy), false, 'stack weight is multiplied by quantity');
         assert.deepEqual(weightWorld.items.spawns, [heavy]);
         assert.equal(tooHeavy.packets.at(-1).readInt32LE(1), 422, 'native weight-limit feedback');
-        const exact = item(955), exactSession = session([], 0, exact.fetchMass());
+        const exact = item(1047), exactSession = session([], 0, exact.fetchMass());
         assert.equal(pick(world([exact]), exactSession, exact), true, 'exact maximum weight is allowed');
 
         // Hold the first persistence operation open. The next claim must see
         // that pending slot even though it is absent from the live backpack.
         let finish;
         const nearFull = session(filled(349));
-        const first = item(955), second = item(955);
+        const first = item(1047), second = item(1047);
         const pendingWorld = world([first, second], () => new Promise(resolve => { finish = resolve; }));
         assert.equal(pick(pendingWorld, nearFull, first), true);
         assert.equal(pick(pendingWorld, nearFull, second), false, 'two pending non-stackables cannot take one slot');
@@ -95,7 +97,7 @@ function filled(count) { return Array.from({ length: count }, () => item(955)); 
         finishStacks.forEach(done => done()); await Promise.resolve();
 
         const weighted = session([], 0, 200);
-        const w1 = item(955), w2 = item(955);
+        const w1 = item(1047), w2 = item(1047);
         const weightedWorld = world([w1, w2], () => new Promise(resolve => { finish = resolve; }));
         assert.equal(pick(weightedWorld, weighted, w1), true);
         assert.equal(pick(weightedWorld, weighted, w2), false, 'pending awards reserve weight too');
@@ -103,7 +105,7 @@ function filled(count) { return Array.from({ length: count }, () => item(955)); 
 
         for (const [race, expansion, slots] of [[4, 0, 700], [0, 1, 356], [4, 2, 712]]) {
             const expanded = session(filled(slots - 1), race, 1000000, expansion);
-            const one = item(955), two = item(955);
+            const one = item(1047), two = item(1047);
             const expandedWorld = world([one, two], () => new Promise(resolve => { finish = resolve; }));
             assert.equal(pick(expandedWorld, expanded, one), true, 'respect dwarf/Expand Inventory capacity');
             assert.equal(pick(expandedWorld, expanded, two), false);
@@ -118,18 +120,18 @@ function filled(count) { return Array.from({ length: count }, () => item(955)); 
         Party.adenaAllocations = () => [{ session: leader, amount: 40 }];
         assert.equal(pick(partyWorld, leader, coins), true, 'rejected party allocation releases earlier reservations');
         Party.resolveLootSession = () => member;
-        const assigned = item(955), assignedWorld = world([assigned]);
+        const assigned = item(1047), assignedWorld = world([assigned]);
         assert.equal(pick(assignedWorld, session([]), assigned), false, 'check the actual party loot recipient');
         Party.resolveLootSession = source => source;
 
         // Real award queue and SQLite: the accepted 350th item must survive a
         // reopen, while the rejected 351st item remains available on the ground.
         await Native.character(Database, 9601, 'Capacity', 'capacity_test');
-        for (let index = 0; index < 349; index++) await Database.setItem(9601, { selfId: 955, amount: 1 });
+        for (let index = 0; index < 349; index++) await Database.setItem(9601, { selfId: 1047, amount: 1 });
         const persisted = session([]);
         persisted.actor.backpack = new Backpack({ id: 9601, items: await Database.fetchItems(9601), paperdoll: {} });
         const awards = [];
-        const accepted = item(955), rejected = item(955);
+        const accepted = item(1047), rejected = item(1047);
         const actualWorld = world([accepted, rejected], (...args) => {
             const result = Purchase(...args); awards.push(result); return result;
         });

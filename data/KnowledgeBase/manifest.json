@@ -116,7 +116,7 @@
   },
   "schemaVersion": 1,
   "sha256": {
-    "items.json": "33770811ab22af7c808e2c39cc84cb1fa97db17a1605d216c03b7c0d1466355c",
+    "items.json": "b3708b972e1f3213fc7202e7a18d2a061e28eb1bec3738c60845cbdda6ec4a6f",
     "mobs.json": "d3985bc3805746a5126efd6c2de0d365679f75a65a0ad70e83ecd42c7ffeda10",
     "skills.json": "55bdae09cf14792ec94071be7d8ba0d14738b94f938d425829f57038d6f26663",
     "spawns.json": "c5b610e26345eda14d01e1f5ea99619186f7ff69bf1a2ecaff23eec338129af1"

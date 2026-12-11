@@ -26,6 +26,8 @@ async function scrollSession(id, accountId, name) {
 async function checkEnchantScrollTrade(playerId, botId) {
     invoke('GameServer/DataCache').init({ validate: false });
     const selfId = ENCHANT_SCROLL_ID;
+    // Stackable scrolls: five awarded scrolls land in one row, and the trade
+    // moves the whole stack as a single line instead of five objects.
     await Database.setItemInstances(playerId, { selfId, name: 'Scroll: Enchant Weapon (Grade D)', amount: 5 });
     const player = await scrollSession(playerId, 'trade_db_player', 'TradeDbPlayer');
     const bot = await scrollSession(botId, 'bot_trade_db', 'TradeDbBot');
@@ -43,36 +45,36 @@ async function checkEnchantScrollTrade(playerId, botId) {
     };
     const checkInventory = async (session, expected) => {
         const rows = (await Database.fetchItems(session.actor.fetchId())).filter(row => row.selfId === selfId);
-        assert.deepStrictEqual(rows.map(row => row.amount), Array(expected).fill(1));
-        assert.deepStrictEqual(scrolls(session).map(item => item.fetchAmount()), Array(expected).fill(1));
+        assert.deepStrictEqual(rows.map(row => row.amount), expected > 0 ? [expected] : []);
+        assert.deepStrictEqual(scrolls(session).map(item => item.fetchAmount()), expected > 0 ? [expected] : []);
     };
 
+    assert.strictEqual(scrolls(player).length, 1, 'the awarded scrolls must stack into one row');
+    assert.strictEqual(scrolls(player)[0].fetchAmount(), 5);
+
     assert(BotTradeService.startPlayerTrade(player, bot).ok);
-    assert.notStrictEqual(addScroll(scrolls(player)[0], 5)[0], 0x20,
-        'adding five from an object that holds one scroll must never add a partial offer');
-    assert.strictEqual(player.activeTrade.playerItems.size, 0);
-    for (const item of scrolls(player)) {
-        const packet = addScroll(item, 1);
-        assert.strictEqual(packet[0], 0x20);
-        assert.strictEqual(packet.readInt32LE(5), item.fetchId());
-        assert.strictEqual(packet.readInt32LE(13), 1);
-    }
+    const stack = scrolls(player)[0];
+    const offered = addScroll(stack, 5);
+    assert.strictEqual(offered[0], 0x20);
+    assert.strictEqual(offered.readInt32LE(5), stack.fetchId());
+    assert.strictEqual(offered.readInt32LE(13), 5, 'one trade line must carry the whole stack');
+    assert.strictEqual(player.activeTrade.playerItems.size, 1);
+    addScroll(stack, 3);
+    assert.strictEqual(player.activeTrade.playerItems.get(stack.fetchId()).count, 5,
+        'an over-offer must clamp to the stack instead of exceeding it');
     assert((await BotTradeService.commit(player)).ok);
     await checkInventory(player, 0);
     await checkInventory(bot, 5);
 
-    const objectIds = scrolls(bot).map(item => item.fetchId());
-    assert.deepStrictEqual(BotTradeService.startBotTradeWithOffer(bot, player, objectIds[0], 6),
-        { ok: false, reason: 'insufficient_item' }, 'a short offer must fail as a whole');
-    assert.strictEqual(bot.botTradeReservations.size, 0);
-    assert(!player.packets.some(packet => packet[0] === 0x21));
-    const offered = BotTradeService.startBotTradeWithOffer(bot, player, objectIds[0], 5);
-    assert(offered.ok);
-    assert.strictEqual(offered.count, 5);
-    const packets = player.packets.filter(packet => packet[0] === 0x21);
-    assert.deepStrictEqual(packets.map(packet => packet.readInt32LE(5)), objectIds,
-        'one offer of five scrolls must display all five objects');
-    assert(packets.every(packet => packet.readInt32LE(13) === 1));
+    const packetsBefore = player.packets.length;
+    const objectId = scrolls(bot)[0].fetchId();
+    const shortOffer = BotTradeService.startBotTradeWithOffer(bot, player, objectId, 6);
+    assert(shortOffer.ok, 'a short bot offer must clamp to the stack it holds');
+    assert.strictEqual(shortOffer.count, 5);
+    const packets = player.packets.slice(packetsBefore).filter(packet => packet[0] === 0x21);
+    assert.deepStrictEqual(packets.map(packet => packet.readInt32LE(5)), [objectId],
+        'one offer of the stack must display the single object');
+    assert(packets.every(packet => packet.readInt32LE(13) === 5));
     assert((await BotTradeService.commit(player)).ok);
     await checkInventory(bot, 0);
     await checkInventory(player, 5);

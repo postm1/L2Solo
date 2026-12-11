@@ -185,19 +185,19 @@
 },{
     "selfId": 729,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Weapon (Grade A)", "class1": 4, "class2": 5, "mass": 120, "price": 1800000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 730,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Armor (Grade A)", "class1": 4, "class2": 5, "mass": 120, "price": 240000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 731,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Weapon (Grade A)", "class1": 4, "class2": 5, "mass": 120, "price": 240000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 732,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Armor (Grade A)", "class1": 4, "class2": 5, "mass": 120, "price": 240000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 733,
     "template": { "kind": "Other.Potion", "name": "Endeavor Potion", "class1": 4, "class2": 5, "mass": 180, "price": 500 },
@@ -653,67 +653,67 @@
 },{
     "selfId": 947,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Weapon (Grade B)", "class1": 4, "class2": 5, "mass": 120, "price": 500000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 948,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Armor (Grade B)", "class1": 4, "class2": 5, "mass": 120, "price": 80000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 949,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Weapon (Grade B)", "class1": 4, "class2": 5, "mass": 120, "price": 80000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 950,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Armor (Grade B)", "class1": 4, "class2": 5, "mass": 120, "price": 80000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 951,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Weapon (Grade C)", "class1": 4, "class2": 5, "mass": 120, "price": 110000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 952,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Armor (Grade C)", "class1": 4, "class2": 5, "mass": 120, "price": 15000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 953,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Weapon (Grade C)", "class1": 4, "class2": 5, "mass": 120, "price": 15000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 954,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Armor (Grade C)", "class1": 4, "class2": 5, "mass": 120, "price": 15000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 955,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Weapon (Grade D)", "class1": 4, "class2": 5, "mass": 120, "price": 50000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 956,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Armor (Grade D)", "class1": 4, "class2": 5, "mass": 120, "price": 6000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 957,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Weapon (Grade D)", "class1": 4, "class2": 5, "mass": 120, "price": 6000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 958,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Armor (Grade D)", "class1": 4, "class2": 5, "mass": 120, "price": 6000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 959,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Weapon (Grade S)", "class1": 4, "class2": 5, "mass": 120, "price": 5000000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 960,
     "template": { "kind": "Other.Scroll", "name": "Scroll: Enchant Armor (Grade S)", "class1": 4, "class2": 5, "mass": 120, "price": 500000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 961,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Weapon (Grade S)", "class1": 4, "class2": 5, "mass": 120, "price": 500000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 962,
     "template": { "kind": "Other.Scroll", "name": "Crystal Scroll: Enchant Armor (Grade S)", "class1": 4, "class2": 5, "mass": 120, "price": 500000 },
-    "etc": { "stackable": false, "consumable": true }
+    "etc": { "stackable": true, "consumable": true }
 },{
     "selfId": 963,
     "template": { "kind": "Other.Quest", "name": "Orcish Arrowhead", "class1": 4, "class2": 3, "mass": 0, "price": 0 },

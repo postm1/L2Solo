@@ -125603,7 +125603,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 729,
       "template": {
@@ -127088,7 +127088,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 730,
       "template": {
@@ -127113,7 +127113,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 731,
       "template": {
@@ -127138,7 +127138,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 732,
       "template": {
@@ -147741,7 +147741,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 947,
       "template": {
@@ -148497,7 +148497,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 948,
       "template": {
@@ -148522,7 +148522,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 949,
       "template": {
@@ -148547,7 +148547,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 950,
       "template": {
@@ -149627,7 +149627,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 951,
       "template": {
@@ -150518,7 +150518,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 952,
       "template": {
@@ -150543,7 +150543,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 953,
       "template": {
@@ -150568,7 +150568,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 954,
       "template": {
@@ -151270,7 +151270,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 955,
       "template": {
@@ -151837,7 +151837,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 956,
       "template": {
@@ -151862,7 +151862,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 957,
       "template": {
@@ -151887,7 +151887,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 958,
       "template": {
@@ -154182,7 +154182,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 959,
       "template": {
@@ -156342,7 +156342,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 960,
       "template": {
@@ -156367,7 +156367,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 961,
       "template": {
@@ -156392,7 +156392,7 @@
     "template": {
       "etc": {
         "consumable": true,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 962,
       "template": {
@@ -697181,7 +697181,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6569,
       "template": {
@@ -697504,7 +697504,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6570,
       "template": {
@@ -697746,7 +697746,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6571,
       "template": {
@@ -697988,7 +697988,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6572,
       "template": {
@@ -698527,7 +698527,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6573,
       "template": {
@@ -699066,7 +699066,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6574,
       "template": {
@@ -699335,7 +699335,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6575,
       "template": {
@@ -699631,7 +699631,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6576,
       "template": {
@@ -700278,7 +700278,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6577,
       "template": {
@@ -700790,7 +700790,7 @@
     "template": {
       "etc": {
         "consumable": false,
-        "stackable": false
+        "stackable": true
       },
       "selfId": 6578,
       "template": {

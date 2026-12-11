@@ -15,7 +15,7 @@ const MAX_TRADE_LINES = 8;
 const MAX_ITEM_AMOUNT = 10000;
 const MAX_ADENA_AMOUNT = invoke('GameServer/Bot/Economy/BotEconomyPricing').MAX_ADENA;
 const MAX_BOT_GIFT_UNITS = 5000;
-const MAX_INVENTORY_ITEMS = 80;
+const InventoryLimits = require('../Inventory/InventoryLimits');
 const MIN_ADENA_RETAIN = 1000;
 let tradeSequence = 0;
 
@@ -462,9 +462,12 @@ function inventoryCapacity(session, incomingLines, outgoingLines) {
     const lineLoad = lines => lines.reduce((sum, line) => sum + Number(line.item.fetchMass?.() || 0) * Number(line.count), 0);
     const projectedLoad = load - lineLoad(outgoingLines) + lineLoad(incomingLines);
     const maxLoad = session.actor.fetchMaxLoad?.();
+    // The bag's own slot model (InventoryLimits), not a retail-era constant:
+    // a 350/700-slot bag must receive trades up to its capacity.
+    const maxItems = InventoryLimits.forActor(session.actor);
     return {
         // Let an already over-capacity character give items away without adding slots.
-        ok: projectedRawItems <= Math.max(MAX_INVENTORY_ITEMS, inventory.length),
+        ok: projectedRawItems <= Math.max(maxItems, inventory.length),
         // An overloaded character must still be able to give weight away.
         weightOk: !Number.isFinite(maxLoad) || projectedLoad <= Math.max(maxLoad, load),
         load, projectedLoad, maxLoad,
@@ -477,7 +480,7 @@ function inventoryCapacity(session, incomingLines, outgoingLines) {
         incomingLines: incomingLines.length,
         incomingNew,
         projectedRawItems,
-        maxItems: MAX_INVENTORY_ITEMS,
+        maxItems,
         incoming: incomingLines.map((line) => ({
             selfId: Number(line.selfId),
             count: Number(line.count),

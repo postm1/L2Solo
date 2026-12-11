@@ -114,7 +114,7 @@ const botTellCalls = [];
         assert.strictEqual(bot.actor.backpack.fetchItemFromSelfId(1001).fetchEnchantLevel(), 7, 'confirmed trade must preserve enchant in the bot live inventory');
         assert(playerPackets.some((packet) => packet[0] === 0x22 && packet[1] === 1), 'client must receive successful TradeDone');
 
-        bot.actor.backpack.items = Array.from({ length: 81 }, (_, index) => item(1000 + index, 2000 + index, 1, `Full Slot ${index + 1}`));
+        bot.actor.backpack.items = Array.from({ length: 351 }, (_, index) => item(1000 + index, 2000 + index, 1, `Full Slot ${index + 1}`));
         const capacityTrade = tradeRequest(player, requestPacket);
         assert.strictEqual(capacityTrade, undefined, 'TradeRequest handler should keep its packet-handler contract');
         addTradeItem(player, Buffer.from([0x16, 0, 0, 0, 0, 101, 0, 0, 0, 1, 0, 0, 0]));
@@ -124,7 +124,7 @@ const botTellCalls = [];
         assert.strictEqual(botTellCalls.at(-1).target, player, 'capacity notice should target the trading player');
         assert.strictEqual(botTellCalls.at(-1).text, 'I need more inventory space to receive these items.');
 
-        player.actor.backpack.items = Array.from({ length: 80 }, (_, index) => item(3000 + index, 4000 + index, 1, `Player Slot ${index}`));
+        player.actor.backpack.items = Array.from({ length: 351 }, (_, index) => item(3000 + index, 4000 + index, 1, `Player Slot ${index}`));
         assert.strictEqual(BotTradeService.startBotTrade(bot, player).ok, true);
         assert.strictEqual(BotTradeService.offerBotItem(bot, 1000, 1).ok, true);
         await tradeDone(player, Buffer.from([0x17, 1, 0, 0, 0]));

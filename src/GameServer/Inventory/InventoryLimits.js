@@ -1,9 +1,9 @@
 const Skills = require('../PrivateStoreLimits');
 
-// Local C4-flavored inventory size: 120 base slots (150 for dwarves, race 4),
+// Local C4-flavored inventory size: 350 base slots (700 for dwarves, race 4),
 // plus Expand Inventory (1372) at +6 a level, capped at level 8.
 function capacity(race, skillLevel = 0) {
-    return (Number(race) === 4 ? 150 : 120) + Math.max(0, Math.min(8, Number(skillLevel) || 0)) * 6;
+    return (Number(race) === 4 ? 700 : 350) + Math.max(0, Math.min(8, Number(skillLevel) || 0)) * 6;
 }
 
 // Bounds item request batches without excluding a fully expanded dwarf bag.

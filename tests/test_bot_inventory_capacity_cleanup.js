@@ -18,12 +18,12 @@ const bag = (slots, race = 4, expansion = 0) => ({ characterId: 990010, level: 5
 
 assert.equal(Disposition.inventorySlotCount(bag(86)), 86);
 assert.equal(Disposition.inventoryCleanupNeed(bag(86), { now }), null,
-    '86 of 100 dwarf slots respect the sale cooldown instead of looping through town');
+    '86 of 700 dwarf slots respect the sale cooldown instead of looping through town');
 assert.equal(Floor.forState(bag(86), now), null, 'the native survival floor agrees');
-assert.equal(Disposition.inventoryCleanupNeed(bag(101), { now })?.limit, 100,
+assert.equal(Disposition.inventoryCleanupNeed(bag(701), { now })?.limit, 700,
     'actual dwarf overflow bypasses the cooldown');
-assert.equal(Floor.forState(bag(100), now)?.reason, 'no_slot', 'a genuinely full dwarf bag still unloads');
-assert.equal(Disposition.inventoryCleanupNeed(bag(45, 0), { now }), null, 'a half-full bag waits through the sale retry');
+assert.equal(Floor.forState(bag(700), now)?.reason, 'no_slot', 'a genuinely full dwarf bag still unloads');
+assert.equal(Disposition.inventoryCleanupNeed(bag(175, 0), { now }), null, 'a half-full bag waits through the sale retry');
 const newGoods = bag(30, 0);
 newGoods.inventory[1864] = { selfId: 1864, amount: 5, kind: 'Other.Material' };
 assert.equal(Disposition.inventoryCleanupNeed(newGoods, { now }), null,
@@ -31,16 +31,16 @@ assert.equal(Disposition.inventoryCleanupNeed(newGoods, { now }), null,
 for (let id = 1865; id < 1904; id++) newGoods.inventory[id] = { selfId: id, amount: 1, kind: 'Other.Material' };
 assert.equal(Disposition.inventoryCleanupNeed(newGoods, { now })?.reason, 'inventory_half_full',
     'forty slots of goods the last visit did not try send the bot to sell');
-assert.equal(Disposition.inventoryCleanupNeed(bag(81, 0), { now })?.limit, 80,
-    'ordinary characters retain the native 80-slot limit');
-assert.equal(Disposition.inventoryCleanupNeed(bag(101, 4, 1), { now }), null,
+assert.equal(Disposition.inventoryCleanupNeed(bag(351, 0), { now })?.limit, 350,
+    'ordinary characters keep their 350-slot limit');
+assert.equal(Disposition.inventoryCleanupNeed(bag(701, 4, 1), { now }), null,
     'learned Expand Inventory adds six usable slots');
-assert.equal(Floor.forState(bag(101, 4, 1), now), null, 'the native floor counts the expansion too');
-assert.equal(Floor.forState(bag(106, 4, 1), now)?.limit, 106);
-assert.equal(Disposition.inventoryCleanupNeed(bag(87, 0, 2), { now }), null,
+assert.equal(Floor.forState(bag(701, 4, 1), now, {}), null, 'the native floor counts the expansion too');
+assert.equal(Floor.forState(bag(706, 4, 1), now, {})?.limit, 706);
+assert.equal(Disposition.inventoryCleanupNeed(bag(357, 0, 2), { now }), null,
     'ordinary characters also keep their learned expansion');
 
-const items = bag(101).inventory[951].instances;
+const items = bag(705).inventory[951].instances;
 const actor = { fetchRace: () => 4, fetchMaxLoad: () => 1000000,
     backpack: { fetchItems: () => items, fetchTotalLoad: () => 0 },
     skillset: { fetchSkill: id => id === 1372 ? { fetchLevel: () => 1 } : null } };

@@ -10,6 +10,7 @@ async function runInventoryCleanup() {
 
 const DataCache = invoke('GameServer/DataCache');
 const ItemDisposition = invoke('GameServer/Bot/Economy/ItemDisposition');
+const InventoryLimits = require('../src/GameServer/Inventory/InventoryLimits');
 // The sale retry (stats.marketSellSeen): the last visit tried every kind in this bag, nothing new came since.
 const triedAll = (inventory = {}) => ({ items: Object.keys(inventory).map(Number).sort((a, b) => a - b), buyers: null });
 const MarketListingPolicy = invoke('GameServer/Bot/Economy/MarketListingPolicy');
@@ -55,8 +56,8 @@ const state = {
             name: spellbook.template.name,
             kind: spellbook.template.kind,
             stackable: false,
-            amount: 81,
-            instances: Array.from({ length: 81 }, (_, index) => ({
+            amount: 351,
+            instances: Array.from({ length: 351 }, (_, index) => ({
                 id: 9000000 + index,
                 amount: 1,
                 equipped: false,
@@ -67,12 +68,13 @@ const state = {
     stats: {}
 };
 
+const limit = InventoryLimits.forState(state);
 const need = ItemDisposition.inventoryCleanupNeed(state, { now });
 assert.deepStrictEqual(need, {
     reason: 'inventory_capacity',
-    slots: 81,
-    npcOnlySlots: 81,
-    limit: ItemDisposition.INVENTORY_SLOT_LIMIT
+    slots: 351,
+    npcOnlySlots: 351,
+    limit
 });
 
 const capacityOnlyState = {
@@ -83,8 +85,8 @@ const capacityOnlyState = {
             name: 'Short Sword',
             kind: 'Weapon.Sword',
             stackable: false,
-            amount: 81,
-            instances: Array.from({ length: 81 }, (_, index) => ({
+            amount: 351,
+            instances: Array.from({ length: 351 }, (_, index) => ({
                 id: 9050000 + index,
                 amount: 1,
                 equipped: false,
@@ -97,9 +99,9 @@ const capacityOnlyState = {
 capacityOnlyState.stats.marketSellSeen = triedAll(capacityOnlyState.inventory);
 assert.deepStrictEqual(ItemDisposition.inventoryCleanupNeed(capacityOnlyState, { now }), {
     reason: 'inventory_capacity',
-    slots: 81,
+    slots: 351,
     npcOnlySlots: 0,
-    limit: ItemDisposition.INVENTORY_SLOT_LIMIT
+    limit
 }, 'an over-capacity inventory must bypass the market retry cooldown even without NPC-only items');
 
 // NPC-only junk (a recipe no bot lists or learns) forces a trip at 20 slots (user, 2026-10-03; the author's 3).
@@ -112,10 +114,10 @@ const junkRecipes = (amount) => ({
 assert.strictEqual(ItemDisposition.inventoryCleanupNeed({ ...state, inventory: junkRecipes(19) }, { now }), null,
 'NPC-only junk below the threshold must not interrupt farming');
 assert.deepStrictEqual(ItemDisposition.inventoryCleanupNeed({ ...state, inventory: junkRecipes(20) }, { now }),
-    { reason: 'npc_only_inventory', slots: 20, npcOnlySlots: 20, limit: ItemDisposition.INVENTORY_SLOT_LIMIT },
+    { reason: 'npc_only_inventory', slots: 20, npcOnlySlots: 20, limit },
 'twenty NPC-only slots form one NPC cleanup trip');
 
-// A half-full bag (40 of 80 slots) sends the bot to sell whatever it carries (user, 2026-10-03).
+// A half-full bag (40 of the solo sale threshold slots) sends the bot to sell whatever it carries (user, 2026-10-03).
 const mixedBag = (slots) => Object.fromEntries(Array.from({ length: slots }, (_, index) => {
     const selfId = 1864 + index;
     return [selfId, { selfId, name: `Material ${selfId}`, kind: 'Other.Material', stackable: true, amount: 1 }];
@@ -123,7 +125,7 @@ const mixedBag = (slots) => Object.fromEntries(Array.from({ length: slots }, (_,
 assert.strictEqual(ItemDisposition.inventoryCleanupNeed({ ...state, inventory: mixedBag(39) }, { now }), null,
 'a bag below half must not interrupt farming');
 assert.deepStrictEqual(ItemDisposition.inventoryCleanupNeed({ ...state, inventory: mixedBag(40) }, { now }),
-    { reason: 'inventory_half_full', slots: 40, npcOnlySlots: 0, limit: ItemDisposition.INVENTORY_SLOT_LIMIT },
+    { reason: 'inventory_half_full', slots: 40, npcOnlySlots: 0, limit },
 'a half-full bag forms one market trip');
 assert.strictEqual(ItemDisposition.inventoryCleanupNeed({ ...state, inventory: mixedBag(40),
     stats: { marketSellSeen: triedAll(mixedBag(40)) } }, { now }), null,
@@ -206,10 +208,10 @@ assert.strictEqual(GearAcquisitionPlanner.staticNpcUpgradePlan(stagedArmor, {
 const goal = NeedsEvaluator.evaluate(state, { now })
     .find((candidate) => candidate.type === 'sell_inventory' && candidate.target.cleanupReason === 'no_slot');
 assert(goal, 'inventory pressure must create a sell_inventory goal');
-// The exact 81 occupied native C4 slots reach the mandatory unload floor: it comes first.
+// The exact 351 occupied native C4 slots reach the mandatory unload floor: it comes first.
 assert.strictEqual(NeedsEvaluator.evaluate(state, { now })[0].target.cleanupReason, 'no_slot');
-assert.strictEqual(goal.target.itemCount, 81);
-assert.strictEqual(invoke('GameServer/Bot/Population/SurvivalFloor').inventoryLimit(0), 80);
+assert.strictEqual(goal.target.itemCount, 351);
+assert.strictEqual(invoke('GameServer/Bot/Population/SurvivalFloor').inventoryLimit(0), 350);
 
 const travel = GoalExecutor.beginMarketTravel(state, {
     type: goal.type,

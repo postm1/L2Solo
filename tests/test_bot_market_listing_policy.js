@@ -9,6 +9,7 @@ const MarketListingPolicy = invoke('GameServer/Bot/Economy/MarketListingPolicy')
 const MarketCounters = invoke('GameServer/Bot/Economy/MarketCounters');
 const BotMarketPricing = invoke('GameServer/Bot/Economy/BotMarketPricing');
 const { BoardIndex } = require('../src/GameServer/AfkTrade/BoardIndex');
+const InventoryLimits = require('../src/GameServer/Inventory/InventoryLimits');
 
 DataCache.init();
 
@@ -136,7 +137,7 @@ const accumulatedStarters = { ...spareShirt, inventory: { 1146: { ...spareShirt.
 } } };
 assert.deepStrictEqual(ItemDisposition.inventoryCleanupNeed(accumulatedStarters, { now }), {
     reason: 'npc_only_inventory', slots: ItemDisposition.NPC_ONLY_CLEANUP_MIN_SLOTS + 1,
-    npcOnlySlots: ItemDisposition.NPC_ONLY_CLEANUP_MIN_SLOTS, limit: ItemDisposition.INVENTORY_SLOT_LIMIT
+    npcOnlySlots: ItemDisposition.NPC_ONLY_CLEANUP_MIN_SLOTS, limit: InventoryLimits.forState(accumulatedStarters)
 }, 'accumulated unused starter gear still starts NPC cleanup despite the market cooldown');
 // The build decides the bag's trip (held as stats.cleanupDue) and the cold resolve starts it.
 const decidedTrip = PartyMarketBreak.cleanupDecision(accumulatedStarters, now);

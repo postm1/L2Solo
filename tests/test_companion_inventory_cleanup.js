@@ -163,7 +163,7 @@ function shopping(probe) {
         assert.deepEqual(announcements.map(({ key }) => Number(key.split(':').at(-1))), [60, 70, 80, 90, 100]);
         assert(announcements.every(({ text }) => text.includes('Can we head to town so I can unload?')));
         notice(500);
-        pack.actor.backpack.items = Array.from({ length: 49 }, () => item(347, 1));
+        pack.actor.backpack.items = Array.from({ length: 215 }, () => item(347, 1));
         pack.leader.actor.position = townPoint;
         notice(0);
         assert.equal(announcements.length, 5, 'a player in town is not asked to head to town');
